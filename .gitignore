@@ -4,6 +4,9 @@
 # Run result logs
 *_results.txt
 
+# Local settings (username / remembered password)
+ospos_settings.json
+
 # Generated output directories
 reports/
 screenshots/
