@@ -23,3 +23,10 @@ venv/
 # Playwright
 playwright-report/
 test-results/
+
+# PyInstaller build files (rebuild with build_exe.bat)
+build/
+*.spec
+
+# Built exe (too big for GitHub; rebuild with build_exe.bat)
+dist/

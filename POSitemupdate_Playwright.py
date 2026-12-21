@@ -40,11 +40,14 @@ if IS_FROZEN:
         sys.stdout = open(os.devnull, "w")
     if sys.stderr is None:
         sys.stderr = open(os.devnull, "w")
-    # Playwright inside an exe looks for browsers inside the bundle by default;
-    # use the normally installed browsers (from `playwright install chromium`).
+    # Use the Chromium bundled inside the exe (added at build time as
+    # "ms-playwright"); if the exe was built without it, fall back to the
+    # normally installed browsers (from `playwright install chromium`).
+    _bundled_browsers = os.path.join(getattr(sys, "_MEIPASS", ""), "ms-playwright")
     os.environ.setdefault(
         "PLAYWRIGHT_BROWSERS_PATH",
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), "ms-playwright"),
+        _bundled_browsers if os.path.isdir(_bundled_browsers)
+        else os.path.join(os.environ.get("LOCALAPPDATA", ""), "ms-playwright"),
     )
     # Run relative paths (reports/, screenshots/, logs) next to the exe.
     os.chdir(os.path.dirname(sys.executable))
@@ -1497,7 +1500,17 @@ class AppUI:
 def run_ui() -> None:
     root = tk.Tk()
     AppUI(root)
+    root.after(200, _close_splash)
     root.mainloop()
+
+
+def _close_splash() -> None:
+    """Close the exe's start-up splash screen (only exists in an exe built with --splash)."""
+    try:
+        import pyi_splash  # type: ignore
+        pyi_splash.close()
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

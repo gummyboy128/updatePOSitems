@@ -5,23 +5,37 @@ spreadsheet it finds the matching item in OSPOS and updates its price, category 
 supplier. If the item doesn't exist, it creates it. It runs in a real browser window,
 so you can watch what it does.
 
-## Setup (once)
+## Running it
 
-Needs Python 3.9 or newer.
+### With the exe (no setup)
+
+`POSitemupdate.exe` has Python, every library and the Chromium browser inside it, so it
+runs on any Windows PC with nothing installed. Put it in its own folder and
+double-click it. A "Starting up, please wait…" screen shows for about 15 seconds
+while it unpacks, then the window opens.
+
+The exe isn't stored in this repository, because it's too big for GitHub. Get it from
+whoever shares it, or build it yourself (see [Building the exe](#building-the-exe)).
+
+### With Python
+
+Needs Python 3.9 or newer. Setup, once:
 
 ```cmd
 pip install -r requirements.txt
 playwright install chromium
 ```
 
-## Running it
+Then:
 
 ```cmd
 cd /d "path\to\updatePOSitems"
 python POSitemupdate_Playwright.py
 ```
 
-A window opens:
+### The window
+
+When the app starts, this window opens:
 
 | Field | What it does |
 |---|---|
@@ -95,7 +109,7 @@ match a file called `shwarma.xlsx`.
 
 | Output | Where | Contents |
 |---|---|---|
-| Log | `YYYY_MM_DD_HHMMSS_results.txt` in the folder you ran it from | Everything shown in the log window. A new file each time you click **Start Update**. |
+| Log | `YYYY_MM_DD_HHMMSS_results.txt` in the folder you ran it from (for the exe, the folder the exe is in) | Everything shown in the log window. A new file each time you click **Start Update**. |
 | Preview log | `YYYY_MM_DD_HHMMSS_preview_results.txt` | Same, for a **Preview only** run. |
 | Report | `reports\<file>_<time>_detailed_report.xlsx` | Every change made, with old and new values: Summary, All Changes, and one tab per change type. |
 | Preview report | `reports\<file>_<time>_preview_report.xlsx` | Same layout, listing what **would** change. |
@@ -105,10 +119,11 @@ If a file has no changes, no report is written for it.
 
 ## Settings file
 
-The window saves its settings in `ospos_settings.json` next to the script: the last URL,
-custom URLs, username, supplier, folder and preview setting. If **Remember password** is
-ticked, the password is saved there too, **as plain text**. The file is in `.gitignore`, so
-it isn't uploaded to GitHub. Don't tick **Remember password** on a shared computer.
+The window saves its settings in `ospos_settings.json` next to the script (or next to
+the exe): the last URL, custom URLs, username, supplier, folder and preview setting. If
+**Remember password** is ticked, the password is saved there too, **as plain text**. The
+file is in `.gitignore`, so it isn't uploaded to GitHub. Don't tick **Remember password**
+on a shared computer.
 
 ## Troubleshooting
 
@@ -120,6 +135,9 @@ it isn't uploaded to GitHub. Don't tick **Remember password** on a shared comput
 | Supplier error when creating items | The supplier name must exist in OSPOS exactly as written. |
 | Every item shows a name or supplier change in the preview | Your OSPOS item table has different columns. Adjust `TD_NAME` / `TD_SUPPLIER` (and the other `TD_*` values) in `Config`. |
 | "Search results could not be detected directly" | Harmless. The script couldn't detect OSPOS search results directly, so it now waits 2 seconds per search instead. This is slower but works the same. If your OSPOS search URL differs, set `SEARCH_URL_PART` in `Config`. |
+| The exe takes a while to open | Normal. It unpacks Python and the browser each time it starts, which takes about 15 seconds. |
+| The exe closes or never opens | Antivirus software sometimes blocks exes it doesn't know. Allow `POSitemupdate.exe`, or run the Python version. |
+| Google Chrome was updated | Nothing to do. The app uses its own Chromium, not Google Chrome. |
 
 ## Other settings (`Config` in the script)
 
@@ -129,3 +147,29 @@ it isn't uploaded to GitHub. Don't tick **Remember password** on a shared comput
 | `HEADLESS` | `False` | `True` hides the browser window |
 | `DEFAULT_TIMEOUT` | `10000` | How long (ms) to wait for page elements |
 | `DEFAULT_SUPPLIER` | `Sheng Siong` | Supplier when auto-detect finds no match |
+
+## Building the exe
+
+Needs the Python setup above, plus PyInstaller (`pip install pyinstaller`). Then run:
+
+```cmd
+build_exe.bat
+```
+
+It makes `dist\POSitemupdate.exe` (about 260 MB). The build takes a few minutes. Close
+the app first: the build can't replace the exe while it's running.
+
+`build_exe.bat` packs in the Chromium version that the installed Playwright uses. To
+update the browser, update Playwright and rebuild:
+
+```cmd
+pip install -U playwright
+playwright install chromium
+build_exe.bat
+```
+
+The start-up screen is `splash.png`. Replace it with another image to change it.
+
+The `dist\` folder is in `.gitignore`, because GitHub doesn't accept files over 100 MB.
+To give someone the exe, attach it to a GitHub Release or put it on a shared drive.
+Don't send the `ospos_settings.json` from your `dist\` folder with it: it has your login.
